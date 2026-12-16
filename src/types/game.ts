@@ -1,4 +1,18 @@
-﻿export type CivilizationId = 'greece' | 'egypt' | 'wallmapu' | 'rapanui';
+﻿export type ContinentId = 'americas' | 'europe_med' | 'africa_mideast' | 'asia_oceania';
+
+export type CivilizationId =
+  | 'wallmapu'
+  | 'inca'
+  | 'aztec'
+  | 'greece'
+  | 'rome'
+  | 'norse'
+  | 'egypt'
+  | 'carthage'
+  | 'persia'
+  | 'rapanui'
+  | 'han'
+  | 'japan';
 
 export type ResourceType = 'wood' | 'stone' | 'metal' | 'food';
 
@@ -20,6 +34,7 @@ export type BiomeType = 'plains' | 'forest' | 'river' | 'mountain' | 'coast' | '
 
 export interface CivilizationConfig {
   id: CivilizationId;
+  continent: ContinentId;
   name: string;
   subtitle: string;
   accentColor: string;
@@ -81,19 +96,7 @@ export interface ConstructionTask {
   completesAt: number;
 }
 
-export type UnitId =
-  | 'hoplite'
-  | 'hetairoi'
-  | 'hellenic_ballista'
-  | 'anubis_guard'
-  | 'sun_chariot'
-  | 'scarab_priest'
-  | 'kona_warrior'
-  | 'weichafe_rider'
-  | 'machi_shaman'
-  | 'matatoa'
-  | 'tangata_manu'
-  | 'moai_warden';
+export type UnitId = string;
 
 export interface UnitConfig {
   id: UnitId;

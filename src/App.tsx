@@ -1,7 +1,9 @@
 ﻿import { useState } from 'react';
 import { CIVILIZATIONS } from './config/civilizations';
 import { useGameEngine } from './hooks/useGameEngine';
+import { supabase } from './lib/supabase';
 import { TopResourceBar } from './components/layout/TopResourceBar';
+import { LandingAuthGate } from './components/auth/LandingAuthGate';
 import { CivilizationSelector } from './components/onboarding/CivilizationSelector';
 import { ResourceFieldsGrid } from './components/village/ResourceFieldsGrid';
 import { VillageCenterGrid } from './components/village/VillageCenterGrid';
@@ -11,7 +13,6 @@ import { NightWatchModal } from './components/village/NightWatchModal';
 import { WorldMapView } from './components/map/WorldMapView';
 import { BarracksView } from './components/military/BarracksView';
 import { BattleReportsModal } from './components/military/BattleReportsModal';
-import { AuthModal } from './components/auth/AuthModal';
 import type { VillageBuilding } from './types/game';
 import { Sprout, Castle, ShieldCheck, Swords, ScrollText } from 'lucide-react';
 
@@ -34,34 +35,44 @@ export function App() {
     resetDemo,
   } = useGameEngine();
 
+  const [guestMode, setGuestMode] = useState(false);
   const [activeTab, setActiveTab] = useState<'fields' | 'center' | 'barracks' | 'map'>('fields');
   const [selectedBuilding, setSelectedBuilding] = useState<VillageBuilding | null>(null);
   const [showNightModal, setShowNightModal] = useState(false);
   const [showReportsModal, setShowReportsModal] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
 
+  const handleLogout = async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setGuestMode(false);
+    resetDemo();
+  };
+
+  // PASO 1 OBLIGATORIO: Portada de Registro / Login con Google o Correo
+  if (!userEmail && !guestMode) {
+    return <LandingAuthGate onGuestDemo={() => setGuestMode(true)} />;
+  }
+
+  // PASO 2 OBLIGATORIO: Elegir Civilización Ancestral
   if (!village) {
     return (
-      <>
-        <CivilizationSelector
-          onConfirm={foundVillage}
-          userEmail={userEmail}
-          onOpenAuth={() => setShowAuthModal(true)}
-        />
-        {showAuthModal && (
-          <AuthModal userEmail={userEmail} onClose={() => setShowAuthModal(false)} />
-        )}
-      </>
+      <CivilizationSelector
+        onConfirm={foundVillage}
+        userEmail={userEmail}
+        onOpenAuth={handleLogout}
+      />
     );
   }
 
+  // PASO 3: Aldea y Mundo Activos
   const civConfig = CIVILIZATIONS[village.civilization];
   const queuedSlotIds = village.constructionQueue.map((t) => t.slotId);
   const citadelLevel = village.buildings.find((b) => b.type === 'citadel')?.level ?? 1;
   const barracksLevel = village.buildings.find((b) => b.type === 'barracks')?.level ?? 0;
 
   const totalGarrisonCount = Object.values(village.garrison ?? {}).reduce(
-    (acc, n) => acc + (n ?? 0),
+    (acc: number, n) => acc + (n ?? 0),
     0
   );
   const unreadReportsCount = (village.battleReports ?? []).filter((r) => r.unread).length;
@@ -78,7 +89,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,#131b31_0%,#090d16_65%)] text-slate-100">
       <TopResourceBar
         villageName={village.name}
         coordinates={village.coordinates}
@@ -87,13 +98,13 @@ export function App() {
         rates={rates}
         maxStorage={maxStorage}
         userEmail={userEmail}
-        onOpenAuth={() => setShowAuthModal(true)}
+        onLogout={handleLogout}
         onReset={resetDemo}
       />
 
       <main className="mx-auto max-w-7xl px-4 py-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap rounded-xl border border-slate-800 bg-slate-900 p-1">
+          <div className="flex flex-wrap rounded-xl border border-slate-800 bg-slate-900/90 p-1 backdrop-blur-md">
             <button
               onClick={() => setActiveTab('fields')}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${
@@ -138,7 +149,6 @@ export function App() {
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              
               Mapa Mundial
               {village.expeditions.length > 0 && (
                 <span className="rounded-full bg-amber-400 px-1.5 py-0.2 text-[10px] font-bold text-slate-950">
@@ -151,7 +161,7 @@ export function App() {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               onClick={handleOpenReports}
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-950/20 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:border-amber-400"
+              className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-950/25 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:border-amber-400"
             >
               <ScrollText className="h-4 w-4" />
               Crónicas ({village.battleReports.length})
@@ -164,7 +174,7 @@ export function App() {
 
             <button
               onClick={() => setShowNightModal(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 px-3.5 py-2 text-xs text-emerald-300 transition hover:border-emerald-400"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-950/25 px-3.5 py-2 text-xs text-emerald-300 transition hover:border-emerald-400"
             >
               <ShieldCheck className="h-4 w-4" />
               Guardia: {shieldLabel}
@@ -239,10 +249,6 @@ export function App() {
           reports={village.battleReports}
           onClose={() => setShowReportsModal(false)}
         />
-      )}
-
-      {showAuthModal && (
-        <AuthModal userEmail={userEmail} onClose={() => setShowAuthModal(false)} />
       )}
     </div>
   );

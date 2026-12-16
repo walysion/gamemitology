@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { Trees, Mountain, Hammer, Wheat, Compass, RotateCcw, Globe } from 'lucide-react';
+import { Trees, Mountain, Hammer, Wheat, Compass, RotateCcw, LogOut, Globe } from 'lucide-react';
 import type { CivilizationConfig, ProductionRates, Resources } from '../../types/game';
 import { PantheonCrest } from '../common/PantheonCrest';
 
@@ -11,7 +11,7 @@ interface TopResourceBarProps {
   rates: ProductionRates;
   maxStorage: number;
   userEmail: string | null;
-  onOpenAuth: () => void;
+  onLogout: () => void;
   onReset: () => void;
 }
 
@@ -23,7 +23,7 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
   rates,
   maxStorage,
   userEmail,
-  onOpenAuth,
+  onLogout,
   onReset,
 }) => {
   const items = [
@@ -58,7 +58,7 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3">
         <div className="flex items-center gap-3">
           <PantheonCrest civilization={civilization.id} className="h-11 w-11" />
@@ -111,22 +111,30 @@ export const TopResourceBar: React.FC<TopResourceBarProps> = ({
             );
           })}
 
-          <button
-            onClick={onOpenAuth}
-            title="Estado de conexión multijugador"
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
-              userEmail
-                ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-300'
-                : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-indigo-400'
-            }`}
-          >
-            <Globe className="h-4 w-4" />
-            <span className="hidden md:inline">{userEmail ? 'Online' : 'Multijugador'}</span>
-          </button>
+          {userEmail ? (
+            <button
+              onClick={onLogout}
+              title={`Conectado como ${userEmail} (Clic para salir)`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-950/30 px-3 py-2.5 text-xs font-semibold text-emerald-300 transition hover:border-rose-400 hover:text-rose-300"
+            >
+              <Globe className="h-4 w-4" />
+              <span className="hidden md:inline">Online</span>
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          ) : (
+            <button
+              onClick={onLogout}
+              title="Volver al portal de inicio de sesión"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-indigo-400"
+            >
+              <Globe className="h-4 w-4" />
+              <span className="hidden md:inline">Iniciar Sesión</span>
+            </button>
+          )}
 
           <button
             onClick={onReset}
-            title="Reiniciar partida local"
+            title="Reiniciar aldea"
             className="rounded-xl border border-slate-800 bg-slate-900 p-2.5 text-slate-400 transition hover:border-red-500/40 hover:text-red-400"
           >
             <RotateCcw className="h-4 w-4" />

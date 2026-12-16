@@ -1,6 +1,6 @@
 ﻿import React, { useState } from 'react';
-import { CIVILIZATIONS } from '../../config/civilizations';
-import type { CivilizationId } from '../../types/game';
+import { CIVILIZATIONS, CONTINENTS } from '../../config/civilizations';
+import type { CivilizationId, ContinentId } from '../../types/game';
 import { PantheonCrest } from '../common/PantheonCrest';
 import { Shield, Sparkles, Compass, Globe } from 'lucide-react';
 
@@ -21,13 +21,27 @@ export const CivilizationSelector: React.FC<CivilizationSelectorProps> = ({
   userEmail,
   onOpenAuth,
 }) => {
+  const [selectedContinent, setSelectedContinent] = useState<ContinentId>('americas');
   const [selectedCiv, setSelectedCiv] = useState<CivilizationId>('wallmapu');
   const [villageName, setVillageName] = useState('');
   const [bgIndex, setBgIndex] = useState(0);
 
-  const civList = Object.values(CIVILIZATIONS);
+  const continentList = Object.values(CONTINENTS);
+  const filteredCivs = Object.values(CIVILIZATIONS).filter(
+    (c) => c.continent === selectedContinent
+  );
   const currentCiv = CIVILIZATIONS[selectedCiv];
   const activeBgSrc = bgIndex < HERO_CANDIDATES.length ? HERO_CANDIDATES[bgIndex] : null;
+
+  const handleSelectContinent = (continentId: ContinentId) => {
+    setSelectedContinent(continentId);
+    const firstInContinent = Object.values(CIVILIZATIONS).find(
+      (c) => c.continent === continentId
+    );
+    if (firstInContinent) {
+      setSelectedCiv(firstInContinent.id);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,7 +50,6 @@ export const CivilizationSelector: React.FC<CivilizationSelectorProps> = ({
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#090d16]">
-      {/* Imagen de fondo protagonista con movimiento cinematográfico */}
       {activeBgSrc && (
         <img
           src={activeBgSrc}
@@ -46,10 +59,8 @@ export const CivilizationSelector: React.FC<CivilizationSelectorProps> = ({
         />
       )}
 
-      {/* Degradado suave en bordes superior e inferior */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#090d16]/75 via-transparent to-[#090d16]/85" />
 
-      {/* Barra superior estilo píldora de cristal */}
       {onOpenAuth && (
         <div className="relative z-20 mx-auto flex max-w-6xl justify-end px-4 pt-4">
           <button
@@ -58,27 +69,52 @@ export const CivilizationSelector: React.FC<CivilizationSelectorProps> = ({
             className="ios-glass inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-1.5 text-xs font-semibold text-white transition hover:scale-105 hover:border-white/50"
           >
             <Globe className="h-3.5 w-3.5 text-sky-300" />
-            {userEmail ? `Conectado: ${userEmail}` : 'Conectar Cuenta Multijugador'}
+            {userEmail ? `Conectado: ${userEmail}` : 'Cambiar Cuenta'}
           </button>
         </div>
       )}
 
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-52px)] max-w-6xl flex-col justify-center px-4 py-5">
-        <div className="mb-6 text-center">
+        <div className="mb-5 text-center">
           <span className="ios-glass inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-amber-200">
-            <Sparkles className="h-3.5 w-3.5 text-amber-400" /> Temporada I · Choque de Panteones
+            <Sparkles className="h-3.5 w-3.5 text-amber-400" /> 12 Panteones · 4 Continentes
           </span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] sm:text-5xl">
+          <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.95)] sm:text-5xl">
             Elige tu Civilización Ancestral
           </h1>
-          <p className="mx-auto mt-2 max-w-2xl text-xs font-medium text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] sm:text-sm">
-            Cuatro mitologías asimétricas compiten por el dominio del mundo. Forja tu imperio, domina el terreno y conquista las reliquias.
+          <p className="mx-auto mt-1.5 max-w-xl text-xs font-medium text-slate-200 drop-shadow">
+            Selecciona una región del mundo para explorar sus civilizaciones y monumentos únicos.
           </p>
         </div>
 
-        {/* Tarjetas con Glassmorphism ahumado de alto contraste */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {civList.map((civ) => {
+        {/* Selector de Continentes (Evita saturación visual) */}
+        <div className="mx-auto mb-6 flex flex-wrap justify-center gap-2 rounded-3xl border border-white/20 bg-slate-950/75 p-1.5 backdrop-blur-xl">
+          {continentList.map((cont) => {
+            const active = cont.id === selectedContinent;
+            return (
+              <button
+                key={cont.id}
+                type="button"
+                onClick={() => handleSelectContinent(cont.id)}
+                className={`rounded-2xl px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/40'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                {cont.name}
+              </button>
+            );
+          })}
+        </div>
+
+        <p className="mb-4 text-center text-xs font-medium text-amber-200/90 drop-shadow">
+          {CONTINENTS[selectedContinent].tagline}
+        </p>
+
+        {/* Grid de 3 tarjetas limpias por continente */}
+        <div className="mx-auto grid w-full max-w-5xl gap-5 md:grid-cols-3">
+          {filteredCivs.map((civ) => {
             const isSelected = civ.id === selectedCiv;
             return (
               <button
@@ -93,7 +129,7 @@ export const CivilizationSelector: React.FC<CivilizationSelectorProps> = ({
                       }
                     : undefined
                 }
-                className={`group flex flex-col justify-between rounded-3xl border p-4 text-left transition-all duration-300 ${
+                className={`group flex flex-col justify-between rounded-3xl border p-5 text-left transition-all duration-300 ${
                   isSelected
                     ? 'ios-glass-selected -translate-y-1 scale-[1.02]'
                     : 'ios-glass border-white/20 hover:-translate-y-1 hover:border-white/45'
@@ -112,12 +148,11 @@ export const CivilizationSelector: React.FC<CivilizationSelectorProps> = ({
                   <h2 className="mt-3 text-lg font-bold text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
                     {civ.name}
                   </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-100 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-100">
                     {civ.description}
                   </p>
 
-                  {/* Sub-panel interior de cristal */}
-                  <div className="mt-3 rounded-2xl border border-white/15 bg-slate-950/65 p-3 backdrop-blur-md">
+                  <div className="mt-3.5 rounded-2xl border border-white/15 bg-slate-950/65 p-3 backdrop-blur-md">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-white">
                       <Shield className="h-3.5 w-3.5 shrink-0" style={{ color: civ.accentColor }} />
                       {civ.passiveTitle}
@@ -128,7 +163,7 @@ export const CivilizationSelector: React.FC<CivilizationSelectorProps> = ({
                   </div>
                 </div>
 
-                <div className="mt-3 border-t border-white/15 pt-2.5">
+                <div className="mt-3.5 border-t border-white/15 pt-2.5">
                   <p className="text-[11px] font-medium text-slate-200">
                     Monumento Único: <span className="font-bold text-white">{civ.uniqueBuildingName}</span>
                   </p>
@@ -138,14 +173,14 @@ export const CivilizationSelector: React.FC<CivilizationSelectorProps> = ({
           })}
         </div>
 
-        {/* Dock inferior flotante de cristal */}
+        {/* Dock inferior flotante */}
         <form
           onSubmit={handleSubmit}
           className="ios-glass mx-auto mt-6 flex w-full max-w-xl flex-col gap-3 rounded-3xl border border-white/25 p-4 sm:flex-row sm:items-center"
         >
           <div className="flex-1">
             <label className="mb-1 block pl-1 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
-              Nombre de tu asentamiento inicial
+              Nombre de tu asentamiento ({currentCiv.name})
             </label>
             <input
               type="text"

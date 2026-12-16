@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect, useCallback } from 'react';
 import { CIVILIZATIONS } from '../config/civilizations';
-import { UNITS_CONFIG } from '../config/units';
+import { getStarterUnitForCiv, UNITS_CONFIG } from '../config/units';
 import { resolveExpeditionBattle } from '../engine/combatEngine';
 import {
   calculateCurrentResources,
@@ -49,12 +49,7 @@ function createInitialVillage(name: string, civilization: CivilizationId): Villa
     { slotId: 105, type: 'pantheon_monument', level: 0, area: 'center' },
   ];
 
-  const starterUnitMap: Record<CivilizationId, UnitId> = {
-    greece: 'hoplite',
-    egypt: 'anubis_guard',
-    wallmapu: 'kona_warrior',
-    rapanui: 'matatoa',
-  };
+  
 
   return {
     id: crypto.randomUUID(),
@@ -69,7 +64,7 @@ function createInitialVillage(name: string, civilization: CivilizationId): Villa
     lastUpdatedAt: Date.now(),
     buildings: initialBuildings,
     constructionQueue: [],
-    garrison: { [starterUnitMap[civilization]]: 6 },
+    garrison: { [getStarterUnitForCiv(civilization)]: 6 },
     trainingQueue: [],
     expeditions: [],
     battleReports: [],
@@ -487,3 +482,4 @@ export function useGameEngine() {
     civilizations: CIVILIZATIONS,
   };
 }
+

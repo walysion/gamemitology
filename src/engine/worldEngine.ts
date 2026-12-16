@@ -1,4 +1,5 @@
-﻿import type { RemotePlayerVillage } from '../lib/supabaseSync';
+﻿import { CIVILIZATIONS } from '../config/civilizations';
+import type { RemotePlayerVillage } from '../lib/supabaseSync';
 import type { BiomeType, CivilizationId, Village, WorldTile } from '../types/game';
 
 export const BIOME_META: Record<
@@ -15,49 +16,42 @@ export const BIOME_META: Record<
     label: 'Llanura Fértil',
     bgClass: 'bg-slate-900/90 hover:bg-slate-800/90',
     borderClass: 'border-slate-800',
-    tacticalEffect: 'Terreno abierto: movimiento estándar sin penalizaciones.',
+    tacticalEffect: 'Terreno abierto: movimiento estándar y ventaja para Roma y Persia.',
   },
   forest: {
     label: 'Bosque Ancestral',
     bgClass: 'bg-emerald-950/60 hover:bg-emerald-900/70',
     borderClass: 'border-emerald-800/60',
-    tacticalEffect: 'Cobertura densa: +30% sigilo y defensa para Wallmapu.',
+    tacticalEffect: 'Cobertura densa: +20% eficacia táctica para Wallmapu.',
     favoredCiv: 'wallmapu',
   },
   river: {
     label: 'Valle Fluvial',
     bgClass: 'bg-amber-950/45 hover:bg-amber-900/55',
     borderClass: 'border-amber-700/50',
-    tacticalEffect: 'Tierras irrigadas: +25% botín de alimento para Kemet.',
+    tacticalEffect: 'Tierras irrigadas: +20% eficacia táctica para Kemet, Mexica y Han.',
     favoredCiv: 'egypt',
   },
   mountain: {
     label: 'Cumbre Rocosa',
     bgClass: 'bg-sky-950/55 hover:bg-sky-900/65',
     borderClass: 'border-sky-800/60',
-    tacticalEffect: 'Posición elevada: +25% defensa de falange para Helenos.',
+    tacticalEffect: 'Posición elevada: +20% defensa para Helenos, Inca y Yamato.',
     favoredCiv: 'greece',
   },
   coast: {
     label: 'Acantilado del Mana',
     bgClass: 'bg-purple-950/55 hover:bg-purple-900/65',
     borderClass: 'border-purple-800/60',
-    tacticalEffect: 'Corrientes espirituales: +20% eficacia mística para Rapa Nui.',
+    tacticalEffect: 'Corrientes marítimas: +20% eficacia para Rapa Nui, Cartago y Nórdicos.',
     favoredCiv: 'rapanui',
   },
   ruins: {
     label: 'Campo de Ruinas',
     bgClass: 'bg-rose-950/45 hover:bg-rose-900/60',
     borderClass: 'border-rose-700/60',
-    tacticalEffect: 'Vestigios de batalla: saqueable con carroñeros sin combate.',
+    tacticalEffect: 'Vestigios antiguos: saqueable con tropas sin guarnición.',
   },
-};
-
-const NPC_NAMES: Record<CivilizationId, string[]> = {
-  greece: ['Colonia de Delfos', 'Fuerte Espartano', 'Puerto de Corinto', 'Atalaya de Tebas'],
-  egypt: ['Oasis de Siwa', 'Cantera de Menfis', 'Templo de Luxor', 'Guarnición de Tebas'],
-  wallmapu: ['Lof del Biobío', 'Fuerte de Purén', 'Claro de Nahuelbuta', 'Reducto de Arauco'],
-  rapanui: ['Aldea de Orongo', 'Cantera Rano Raraku', 'Bahía Anakena', 'Altar Vinapu'],
 };
 
 function hashCoords(x: number, y: number): number {
@@ -86,7 +80,6 @@ export function getWorldTile(
     };
   }
 
-  // Verificar si existe una aldea de otro jugador real en Supabase
   const remotePlayer = remoteVillages.find((rv) => rv.coord_x === x && rv.coord_y === y);
   if (remotePlayer) {
     return {
@@ -134,10 +127,9 @@ export function getWorldTile(
   }
 
   if (h2 > 0.86) {
-    const civs: CivilizationId[] = ['greece', 'egypt', 'wallmapu', 'rapanui'];
-    const civ = civs[Math.floor(hashCoords(x * 3, y * 5) * civs.length)];
-    const names = NPC_NAMES[civ];
-    const name = names[Math.floor(hashCoords(x * 7, y * 2) * names.length)];
+    const allCivIds = Object.keys(CIVILIZATIONS) as CivilizationId[];
+    const civ = allCivIds[Math.floor(hashCoords(x * 3, y * 5) * allCivIds.length)];
+    const civShort = CIVILIZATIONS[civ].name.split(' ')[0];
     const dist = getDistance(playerVillage.coordinates, { x, y });
     const powerLevel = Math.max(1, Math.min(10, Math.ceil(dist / 5)));
     const baseLoot = 220 * powerLevel;
@@ -148,7 +140,7 @@ export function getWorldTile(
       biome,
       occupant: {
         type: 'npc_village',
-        name,
+        name: `Bastión ${civShort} #${Math.abs(x * 10 + y)}`,
         civilization: civ,
         powerLevel,
         lootEstimate: {
